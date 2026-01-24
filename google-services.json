@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "397595233387",
+    "project_id": "train-for-life",
+    "storage_bucket": "train-for-life.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:397595233387:android:cf7b02298afb2d170db52e",
+        "android_client_info": {
+          "package_name": "com.davidgandy.train_for_life"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBYlN4pcv3F-Tu-Yo0SmUliAD4R33ciL6Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -11,7 +11,7 @@
     "ios": {
       "supportsTablet": true,
       "googleServicesFile": "./GoogleService-Info.plist",
-      "bundleIdentifier": "com.vardra77.train_for_life"
+      "bundleIdentifier": "com.davidgandy.train-for-life"
     },
     "android": {
       "adaptiveIcon": {
@@ -23,7 +23,7 @@
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "googleServicesFile": "./google-services.json",
-      "package": "com.vardra77.train_for_life"
+      "package": "com.davidgandy.train_for_life"
     },
     "web": {
       "output": "static",
@@ -43,7 +43,24 @@
           }
         }
       ],
-      "@react-native-firebase/app"
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "forceStaticLinking": [
+							"RNFBAnalytics",
+							"RNFBApp",
+							"RNFBCrashlytics",
+							"RNFBInAppMessaging",
+							"RNFBInstallations",
+							"RNFBPerf"
+						],
+            "useFrameworks": "static"
+          }
+        }
+      ],
+      "@react-native-firebase/app",
+      "@react-native-firebase/auth"
     ],
     "experiments": {
       "typedRoutes": true,
