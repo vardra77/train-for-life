@@ -1,6 +1,8 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
+import { get } from '@/src/api/auth';
+import { FirebaseAuthTypes, onAuthStateChanged } from '@react-native-firebase/auth';
+import { Stack, useRouter, useSegments } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import 'react-native-reanimated';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -10,15 +12,65 @@ export const unstable_settings = {
 };
 
 export default function RootLayout() {
+  // States
+  const [initailizing, setInitailizing] = useState(true);
+  const [user, setUser] = useState<FirebaseAuthTypes.User | null>();
+
+  // Variables
+  const auth = get();
+  const router = useRouter();
+  const segments = useSegments();
   const colorScheme = useColorScheme();
 
+  // Functions
+  const onStateChanged = async (newUser: FirebaseAuthTypes.User | null) => {
+    if (!newUser) {
+
+    } else {
+
+    }
+
+    setUser(newUser);
+
+    if (initailizing) setInitailizing(false);
+  }
+
+  // Effects
+  useEffect(() => {
+    return onAuthStateChanged(auth, onStateChanged)
+  })
+
+  useEffect(() => {
+    if (initailizing) return;
+
+    const inAuthGroup = segments[0] == '(tabs)';
+    if (user && !inAuthGroup) {
+      router.replace('/(tabs)/explore');
+    } else if (!user && inAuthGroup) {
+      router.replace('/')
+    }
+  }, [user, initailizing]);
+
+  // Layout
+
+  if (initailizing) {
+    return (
+      <View
+        style={{
+          alignItems: 'center',
+          justifyContent: 'center',
+          flex: 1
+        }}
+      >
+        <ActivityIndicator size="large" />
+      </View>
+    )
+  }
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <Stack>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+    </Stack>
   );
 }
