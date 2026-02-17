@@ -1,4 +1,5 @@
 import { useColors } from '@/constants/theme';
+import { register, signIn } from "@/src/api/auth";
 import { Button } from "@/src/components/Button";
 import { ModalHeader } from "@/src/components/ModalHeader";
 import { TextFeild } from "@/src/components/TextField";
@@ -32,13 +33,13 @@ export function AccountForm({
                 return
             }
 
-            signUpUserWithInfo(
+            register(
                 email,
                 password,
                 name
             )
         } else {
-            signInWithInfo(
+            signIn(
                 email,
                 password
             )

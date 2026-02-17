@@ -1,4 +1,4 @@
-import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, query, setDoc, updateDoc, where } from "@react-native-firebase/app/dist/module/internal/web/firebaseFirestore";
+import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, query, setDoc, updateDoc, where } from "@react-native-firebase/firestore";
 import uuid from "react-native-uuid";
 
 const db = getFirestore();
@@ -53,14 +53,14 @@ export async function get(
 ) {
     const ref = doc(db, store, docID);
     try {
-        return await getDoc(ref);
+        return (await getDoc(ref)).data();
     } catch (e) {
         console.error("Error getting document, ", docID, " ", e);
         return;
     }
 }
 
-export async function query(
+export async function queryDocs(
     store,
     field,
     value

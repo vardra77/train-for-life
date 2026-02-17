@@ -1,4 +1,5 @@
 import { useColors } from '@/constants/theme';
+import { useMemo } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 export function Header({
@@ -6,7 +7,7 @@ export function Header({
     style: customStyle
 }) {
     const theme = useColors();
-    const style = createStyle(theme);
+    const style = useMemo(() => createStyle(theme), [theme]);
 
     return (
         <Text style={[style.header, customStyle]}>{text}</Text>

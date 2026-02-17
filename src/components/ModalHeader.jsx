@@ -1,4 +1,5 @@
 import { useColors } from '@/constants/theme';
+import { useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 export function ModalHeader({
@@ -6,7 +7,7 @@ export function ModalHeader({
     onClose
 }) {
     const theme = useColors();
-    const style = createStyle(theme);
+    const style = useMemo(() => createStyle(theme), [theme]);
 
     return (
         <>

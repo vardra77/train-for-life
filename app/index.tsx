@@ -1,12 +1,12 @@
 import { useColors } from '@/constants/theme';
 import { Button } from "@/src/components/Button";
 import { AccountForm } from "@/src/modals/AccountForm";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 
 const Onboarding = () => {
     const theme = useColors();
-    const style = createStyle(theme);
+    const style = useMemo(() => createStyle(theme), [theme]);
 
     const [openModal, setOpenModal] = useState(false);
     const [isCreating, setIsCreating] = useState(true);

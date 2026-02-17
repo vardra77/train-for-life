@@ -1,4 +1,4 @@
-import { useColorScheme as _useColorScheme, Appearance } from 'react-native';
+import { Appearance } from 'react-native';
 
 const tintColorLight = '#0a7ea4';
 const tintColorDark = '#fff';
@@ -23,7 +23,7 @@ export const Colors = {
 };
 
 export function useColors() {
-  const colorScheme = _useColorScheme();
+  const colorScheme = Appearance.getColorScheme();
   return colorScheme === 'dark' ? Colors.dark : Colors.light;
 }
 

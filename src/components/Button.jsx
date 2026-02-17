@@ -1,4 +1,5 @@
 import { useColors } from '@/constants/theme';
+import { useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 
 export function Button({
@@ -7,7 +8,7 @@ export function Button({
     customStyle = {}
 }) {
     const theme = useColors();
-    const style = createStyle(theme);
+    const style = useMemo(() => createStyle(theme), [theme]);
 
     return (
         <TouchableOpacity onPress={onPress} style={[style.button, customStyle]}>
@@ -18,7 +19,7 @@ export function Button({
 
 const createStyle = (theme) => StyleSheet.create({
     button: {
-        width: '100%',
+        width: '90%',
         height: 60,
         alignSelf: 'center',
         marginTop: 20,

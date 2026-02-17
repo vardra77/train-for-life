@@ -1,5 +1,5 @@
-import { addDataToStore, getData, updateDataInStore } from '@/lib/firebase/firestore';
-import { updateArray } from "@/lib/functions/UpdateArray";
+import { add, get, update } from '@/src/api/store';
+import { updateArray } from "@/src/utils/ArrayUtils";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 
@@ -35,7 +35,7 @@ const updateCache =  async (updated) => {
         const convertedJson = JSON.stringify(updated);
         await AsyncStorage.setItem(profileCacheName, convertedJson);
     } catch(e) {
-        throw Error("Error updating cached profile: ", e);
+        throw Error(e);
     } finally {
         profileCache.cachedProfile = updated;
     }
@@ -47,13 +47,13 @@ const createDatabase = async (data) => {
     if (!user) return;
 
     try {
-        return await addDataToStore(
+        return await add(
             firestoreName,
             data,
             user.uid
         );
     } catch(e) {
-        throw Error("Error creating firestore profile: ", e);
+        throw Error(e);
     }
 }
 
@@ -63,7 +63,7 @@ const getDatabase = async () => {
     if (!user) return;
 
     try {
-        return await getData(
+        return await get(
             firestoreName,
             user.uid
         )
@@ -93,7 +93,7 @@ export function remove() {
 }
 
 // Returns the cached profile, if not currently stored retrives it from async storage
-export async function get() {
+export async function getCache() {
     var profile = profileCache.cachedProfile;
     if (!profile) {
         try {
@@ -130,14 +130,14 @@ export async function initailize() {
 }
 
 // Updates the database and cache with the new data
-export async function update(updates) {
+export async function updateProfile(updates) {
     if (!canUpdate()) return;
 
     const user = getCachedUser();
     if (!user) return;
 
     try {
-        await updateDataInStore(
+        await update(
             firestoreName,
             user.uid,
             updates
@@ -145,7 +145,7 @@ export async function update(updates) {
     } catch(e) {
         throw Error("Error updating profile: ", e);
     } finally {
-        const current = await get();
+        const current = await getCache();
         const final = updateArray(current, updates)
         await updateCache(final);
     }
@@ -158,7 +158,7 @@ export function use() {
 
     useEffect(() => {
         const load = async () => {
-            const data = await get();
+            const data = await getCache();
             setProfile(data);
             setLoadingProfile(false);
         }

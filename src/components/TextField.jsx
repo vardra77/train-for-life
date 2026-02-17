@@ -1,5 +1,5 @@
 import { useColors } from '@/constants/theme';
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
 
 export function TextFeild({
@@ -13,7 +13,7 @@ export function TextFeild({
     editable = true,
 }) {
     const theme = useColors();
-    const style = createStyle(theme);
+    const style = useMemo(() => createStyle(theme), [theme]);
     const [value, setValue] = useState('')
 
     return (

@@ -1,4 +1,5 @@
 import { get } from '@/src/api/auth';
+import { cacheUser, initailize, remove } from '@/src/api/profile';
 import { FirebaseAuthTypes, onAuthStateChanged } from '@react-native-firebase/auth';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -24,10 +25,13 @@ export default function RootLayout() {
 
   // Functions
   const onStateChanged = async (newUser: FirebaseAuthTypes.User | null) => {
+    
+    cacheUser(newUser);
+
     if (!newUser) {
-
+      remove();
     } else {
-
+      await initailize();
     }
 
     setUser(newUser);
@@ -45,7 +49,7 @@ export default function RootLayout() {
 
     const inAuthGroup = segments[0] == '(tabs)';
     if (user && !inAuthGroup) {
-      router.replace('/(tabs)/explore');
+      router.replace('/(tabs)/workouts');
     } else if (!user && inAuthGroup) {
       router.replace('/')
     }

@@ -1,5 +1,5 @@
 import { getApp } from '@react-native-firebase/app';
-import { createUserWithEmailAndPassword, getAuth, signInWithEmailAndPassword } from '@react-native-firebase/auth';
+import { createUserWithEmailAndPassword, getAuth, signInWithEmailAndPassword, updateProfile } from '@react-native-firebase/auth';
 
 // Variables
 const auth = getAuth(getApp());
@@ -11,7 +11,8 @@ export function get() {
 
 export async function register(
     email,
-    password
+    password,
+    username
 ) {
     try {
         const credentatils = await createUserWithEmailAndPassword(
@@ -19,6 +20,11 @@ export async function register(
             email,
             password
         )
+
+        await updateProfile(user, {
+            displayName: displayName
+        });
+        return credentatils;
     } catch (e) {
         console.error("Error registering user: ", e);
         return;
@@ -32,7 +38,7 @@ export async function signIn(
     try {
         const credentatils = await signInWithEmailAndPassword(email, password);
         return credentatils;
-    } catch(e) {
+    } catch (e) {
         console.error("Error signing in: ", e);
         return;
     }
