@@ -1,19 +1,25 @@
 import { useColors } from '@/constants/theme';
 import { useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import {
+    BarIndicator
+} from 'react-native-indicators';
 
 export function Button({
     onPress,
     text,
+    visible = true,
     customStyle = {}
 }) {
     const theme = useColors();
     const style = useMemo(() => createStyle(theme), [theme]);
 
-    return (
+    return visible ? (
         <TouchableOpacity onPress={onPress} style={[style.button, customStyle]}>
             <Text style={style.buttonText}>{text}</Text>
         </TouchableOpacity>
+    ) : (
+        <BarIndicator style={style.button} color={theme.text} />
     );
 }
 

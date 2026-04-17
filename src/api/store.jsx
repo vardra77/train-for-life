@@ -1,4 +1,4 @@
-import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, query, setDoc, updateDoc, where } from "@react-native-firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, query, setDoc, updateDoc } from "@react-native-firebase/firestore";
 import uuid from "react-native-uuid";
 
 const db = getFirestore();
@@ -62,11 +62,10 @@ export async function get(
 
 export async function queryDocs(
     store,
-    field,
-    value
+    ...fields
 ) {
     const collectionRef = collection(db, store);
-    const q = query(collectionRef, where(field, "==", value));
+    const q = query(collectionRef, ...fields);
     try {
         const querySnapshot = await getDocs(q);
         const docs = [];

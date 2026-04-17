@@ -1,19 +1,25 @@
 import { add, get, update } from '@/src/api/store';
-import { updateArray } from "@/src/utils/ArrayUtils";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 
 var profileCacheName = "cachedProfile";
 var firestoreName = "Users";
-var updateInterval = 2000;
+var updateInterval = 2;
 
 // Cached data
 const profileCache = {
-    lastUpdated : null,
-    currentUser : null,
-    formattedClasses : null,
-    cachedProfile : null,
-    initailized : false
+    lastUpdated: null,
+    currentUser: null,
+    formattedClasses: null,
+    cachedProfile: null,
+    initailized: false
+}
+
+// Listeners
+const listeners = new Set()
+
+const notify = (profile) => {
+    listeners.forEach(listener => listener(profile));
 }
 
 // Gets the cached user
@@ -26,17 +32,19 @@ const getCachedUser = () => {
 }
 
 // Setter method that updates the profile and its cache
-const updateCache =  async (updated) => {
-    if(!canUpdate()) {
+const updateCache = async (updated) => {
+    if (!canUpdate()) {
         console.warn("Failed to update profile, must have a delay in between updates!");
         return;
     }
     try {
         const convertedJson = JSON.stringify(updated);
         await AsyncStorage.setItem(profileCacheName, convertedJson);
-    } catch(e) {
+    } catch (e) {
         throw Error(e);
     } finally {
+        notify(updated);
+        profileCache.lastUpdated = Date.now();
         profileCache.cachedProfile = updated;
     }
 }
@@ -52,7 +60,7 @@ const createDatabase = async (data) => {
             data,
             user.uid
         );
-    } catch(e) {
+    } catch (e) {
         throw Error(e);
     }
 }
@@ -67,7 +75,7 @@ const getDatabase = async () => {
             firestoreName,
             user.uid
         )
-    } catch(e) {
+    } catch (e) {
         return;
     }
 }
@@ -79,6 +87,11 @@ const canUpdate = () => {
     return (!last || now - last >= updateInterval);
 }
 
+// Subscribes to the profile update listener
+export function subscribe(listener) {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+}
 // Cache function for storing the current user
 export function cacheUser(user) {
     profileCache.currentUser = user;
@@ -86,7 +99,7 @@ export function cacheUser(user) {
 
 // Removes the cached profile
 export function remove() {
-    if(profileCache.cachedProfile) return;
+    if (!profileCache.cachedProfile) return;
 
     updateCache(null);
     profileCache.initailized = false;
@@ -98,10 +111,8 @@ export async function getCache() {
     if (!profile) {
         try {
             const jsonVal = await AsyncStorage.getItem(profileCacheName);
-            console.log(JSON.parse(jsonVal));
             profile = (jsonVal != null ? JSON.parse(jsonVal) : null);
-            console.log(profile)
-        } catch(e) {
+        } catch (e) {
             throw Error("Error getting profile: ", e);
         }
     }
@@ -139,33 +150,44 @@ export async function updateProfile(updates) {
     try {
         await update(
             firestoreName,
-            user.uid,
-            updates
+            updates,
+            user.uid
         );
-    } catch(e) {
-        throw Error("Error updating profile: ", e);
+    } catch (e) {
+        throw Error(e);
     } finally {
         const current = await getCache();
-        const final = updateArray(current, updates)
+        const final = { ...current, ...updates };
         await updateCache(final);
     }
 }
 
 // Allows pages and components to access the users profile
-export function use() {
+export function useProfile() {
     const [profile, setProfile] = useState(null);
     const [loadingProfile, setLoadingProfile] = useState(true);
 
     useEffect(() => {
+        let mounted = true;
         const load = async () => {
+            if(!mounted) return;
             const data = await getCache();
             setProfile(data);
             setLoadingProfile(false);
         }
 
-        load();
-    }, [profileCache.initailized]);
+        const unsubscribe = subscribe((updated) => {
+           setProfile(updated);
+        })
 
-    return {profile, loadingProfile}
+        load();
+
+        return () => {
+            mounted = false;
+            unsubscribe();
+        }
+    }, []);
+
+    return { profile, loadingProfile }
 }
 

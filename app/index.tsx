@@ -3,6 +3,8 @@ import { Button } from "@/src/components/Button";
 import { AccountForm } from "@/src/modals/AccountForm";
 import { useMemo, useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
+import 'react-native-gesture-handler';
+import 'react-native-reanimated';
 
 const Onboarding = () => {
     const theme = useColors();

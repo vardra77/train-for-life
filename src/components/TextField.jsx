@@ -2,7 +2,7 @@ import { useColors } from '@/constants/theme';
 import { useMemo, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
 
-export function TextFeild({
+export function TextField({
     header,
     onChangeText = () => { },
     onSubmit = () => { },
@@ -52,6 +52,7 @@ const createStyle = (theme) => StyleSheet.create({
         justifyContent: 'center',
         width: '100%',
         height: 60,
+        marginTop: 25,
         marginBottom: 50,
     },
     input: {

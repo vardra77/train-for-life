@@ -20,3 +20,10 @@ export function formatDate(date) {
   const daySuffix = getSuffix(day);
   return `${month.substring(0, 3)}. ${day}${daySuffix}`;
 };
+
+export function moveDate(date, direction) {
+  const newDate = new Date(date);
+  newDate.setDate(newDate.getDate() + direction);
+
+  return newDate;
+}

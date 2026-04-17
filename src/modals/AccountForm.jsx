@@ -2,7 +2,7 @@ import { useColors } from '@/constants/theme';
 import { register, signIn } from "@/src/api/auth";
 import { Button } from "@/src/components/Button";
 import { ModalHeader } from "@/src/components/ModalHeader";
-import { TextFeild } from "@/src/components/TextField";
+import { TextField } from "@/src/components/TextField";
 import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 import { useState } from "react";
@@ -56,7 +56,7 @@ export function AccountForm({
             <View style={style.container}>
                 <ModalHeader title={headerText} onClose={onClose} />
                 <ScrollView contentContainerStyle={style.contents}>
-                    <TextFeild
+                    <TextField
                         placeholder="123@email.com"
                         header="Email Adress"
                         onChangeText={(text) => { setEmail(text) }}
@@ -64,7 +64,7 @@ export function AccountForm({
 
                     {
                         (isCreating) && (
-                            <TextFeild
+                            <TextField
                                 placeholder="Name"
                                 header="Name"
                                 onChangeText={(text) => { setName(text) }}
@@ -72,7 +72,7 @@ export function AccountForm({
                         )
                     }
 
-                    <TextFeild
+                    <TextField
                         placeholder="Password"
                         header="Password"
                         secureTextEntry={true}

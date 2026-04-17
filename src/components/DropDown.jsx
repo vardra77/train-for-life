@@ -15,7 +15,7 @@ export function DropDown(
     {
         header = "",
         items = dummyData,
-        onUpdate = () => { },
+        onUpdate = (name = "") => { },
         placeholderText = "Select an Option",
     }
 ) {

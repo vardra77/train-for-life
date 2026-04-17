@@ -1,53 +1,156 @@
 import { useColors } from '@/constants/theme';
+import { getUserID } from '@/src/api/auth';
+import { format, getIDFromName } from '@/src/api/classes';
+import { useProfile } from '@/src/api/profile';
+import { getScoresByWorkout, Score } from '@/src/api/scores';
+import { getByDate, subscribeToUpdate, Workout } from '@/src/api/workouts';
 import { Button } from "@/src/components/Button";
 import { DropDown } from '@/src/components/DropDown';
 import { ClassForm } from '@/src/modals/ClassForm';
-import { formatDate } from '@/src/utils/DateUtils';
+import { ScoreViewer } from '@/src/modals/ScoreViewer';
+import { WorkoutForm } from "@/src/modals/WorkoutForm";
+import { hasValue } from '@/src/utils/ArrayUtils';
+import { formatDate, moveDate } from '@/src/utils/DateUtils';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 
+const Spacer = ({ height = 16 }) => <View style={{ height }} />
 const Workouts = () => {
     const theme = useColors();
     const style = createStyle(theme);
     const today = new Date();
     const endOfyear = new Date(today.getFullYear(), 11, 31);
 
-    const [date, setDate] = useState(today)
-    const [joining, setJoining] = useState(false);
-    const [open, setOpen] = useState(false)
+    // Variables
+    const [date, setDate] = useState<Date>(today);
+    const [classes, setClasses] = useState<Array<{ name: string }>>([]);
+    const [scores, setScores] = useState<Array<Score> | null>(null);
+    const [hasLogged, setHasLogged] = useState<boolean>(false);
+    const [loading, setLoading] = useState<boolean>(false);
+    const [currentClass, setCurrentClass] = useState<string>("");
+    const [workout, setWorkout] = useState<Workout | null>(null);
+
+    // Modal States
+    const [joining, setJoining] = useState<boolean>(false);
+    const [logging, setLogging] = useState<boolean>(false);
+    const [open, setOpen] = useState<boolean>(false);
+    const [viewing, setViewing] = useState<boolean>(false);
 
     const onSetDate = (newDate: any) => {
         setDate(newDate);
         setOpen(false);
     }
 
-    //const { initializing } = useState(true);
-    //const { formatted, loadingProfile } = use();
+    const { profile, loadingProfile } = useProfile();
+    useEffect(() => {
+        const load = async (current: any) => {
+            if (!current) return;
+            const formatted: any = await format(current.Classes);
+            setClasses(formatted);
+        }
+        load(profile);
+    }, [profile]);
 
-    //if (initializing || loadingProfile) {
-    //  return (
-    //   <View style={style.container}>
-    //     <ActivityIndicator size="large" />
-    //</View>
-    //);
-    //}
+    const openModal = () => {
+        if (hasLogged) {
+            setViewing(true);
+        } else {
+            setLogging(true);
+        }
+    }
+
+    useEffect(
+        () => {
+            let timer: ReturnType<typeof setTimeout> | null = null;
+
+            const fetchWorkout = async () => {
+                if (timer) {
+                    clearTimeout(timer);
+                    timer = null;
+                }
+
+                if (currentClass == "") {
+                    setWorkout(null);
+                    setScores(null);
+                    setHasLogged(false);
+                    setLoading(false);
+                    return;
+                }
+
+                setLoading(true);
+
+                const id = getIDFromName(classes, currentClass);
+                if (!id) {
+                    setLoading(false);
+                    return;
+                }
+
+                const data = await getByDate(date, id);
+                setWorkout(data);
+                if (!data) {
+                    setScores(null);
+                    setHasLogged(false);
+                    setLoading(false);
+                    return;
+                }
+
+                const scoreList = await getScoresByWorkout(data.id);
+                setScores(scoreList);
+
+                const userId = getUserID();
+                if (!userId) {
+                    setHasLogged(false);
+                } else if (scoreList) {
+                    setHasLogged(hasValue(scoreList, 'User', userId));
+                } else {
+                    setHasLogged(false);
+                }
+
+                setLoading(false);
+            }
+            const unsubscribe = subscribeToUpdate(() => {
+                fetchWorkout();
+            });
+
+            fetchWorkout();
+
+            return () => {
+                if (timer) {
+                    clearTimeout(timer);
+                }
+                unsubscribe();
+            }
+        },
+        [date, currentClass, classes]
+    )
+    if (loadingProfile) {
+        return (
+            <View style={style.container}>
+                <ActivityIndicator size="large" />
+            </View>
+        );
+    }
     return (
         <>
             <View style={style.container}>
-                <ClassForm visible={joining}  onClose={() => setJoining(false)} />
+                <ClassForm visible={joining} onClose={() => setJoining(false)} />
+                <WorkoutForm visible={logging} onClose={() => { setLogging(false); setDate(date); }} data={workout} date={date} classId={getIDFromName(classes, currentClass)} />
+                <ScoreViewer visible={viewing} onClose={() => setViewing(false)} scores={scores} />
                 <DateTimePickerModal
                     isVisible={open}
                     mode="date"
-                    minimumDate={today}
                     maximumDate={endOfyear}
                     onConfirm={onSetDate}
                     onCancel={() => (setOpen(false))}
                 />
+
                 <View style={style.classListCont}>
                     <DropDown
                         placeholderText='Select a Class'
+                        items={classes}
+                        onUpdate={(selected?: string) => { setCurrentClass(selected ?? ''); }}
                     />
                     <TouchableOpacity style={style.classButton} onPress={() => setJoining(true)}>
                         <Ionicons style={style.cBtnText} name='add-circle-sharp' />
@@ -57,7 +160,7 @@ const Workouts = () => {
                 <View style={style.divider} />
                 <View style={style.dateContainer}>
                     {/* Left Arrow */}
-                    <TouchableOpacity style={[style.arrowButton, { alignSelf: 'flex-start' }]}>
+                    <TouchableOpacity style={[style.arrowButton, { alignSelf: 'flex-start' }]} onPress={() => { setDate(moveDate(date, -1)) }}>
                         <Ionicons size={60} style={style.arrowIcon} color={'white'} name="chevron-back-outline" />
                     </TouchableOpacity>
 
@@ -66,16 +169,26 @@ const Workouts = () => {
                     </Pressable>
 
                     {/* Right Arrow */}
-                    <TouchableOpacity style={[style.arrowButton, { alignSelf: 'flex-end' }]}>
+                    <TouchableOpacity style={[style.arrowButton, { alignSelf: 'flex-end' }]} onPress={() => { setDate(moveDate(date, 1)) }}>
                         <Ionicons size={60} style={style.arrowIcon} color={'white'} name="chevron-forward-outline" />
                     </TouchableOpacity>
                 </View>
                 <View style={style.workoutContainer}>
-                    <ScrollView>
-                        <Text style={style.workoutName}>Workout Name</Text>
-                        <Text style={style.workoutDesc}>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. </Text>
-                        <Button onPress={() => { }} text="Log Score" />
-                    </ScrollView>
+                    {
+                        workout ? (
+                            <ScrollView>
+                                <Text style={style.workoutName}>{workout.Name}</Text>
+                                <Text style={style.workoutDesc}>{workout.Description}</Text>
+                                <Button visible={!loading} onPress={() => openModal()} text={hasLogged ? "View Score" : "Log Score"} />
+                            </ScrollView>
+                        ) : (
+                            <View style={style.emptyContainer}>
+                                <Text style={style.workoutDesc}>No workout posted</Text>
+                                <Ionicons size={80} style={style.arrowIcon} color={'white'} name="sad-outline" />
+                                <Button onPress={() => { setLogging(true) }} text="Create Workout" />
+                            </View>
+                        )
+                    }
                 </View>
             </View>
         </>
@@ -140,7 +253,7 @@ const createStyle = (theme: any) => StyleSheet.create({
         marginTop: 20,
     },
     logButton: {
-        width: '50%',
+        width: '80%',
         height: 50,
         alignSelf: 'center',
         marginTop: 20,
@@ -172,7 +285,15 @@ const createStyle = (theme: any) => StyleSheet.create({
     divider: {
         width: '100%',
         height: 2,
-        backgroundColor: '#c4c4c49a',
+    },
+    loadingContainer: {
+        alignSelf: 'center',
+        alignItems: 'center'
+    },
+    emptyContainer: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 20,
     }
 })
 

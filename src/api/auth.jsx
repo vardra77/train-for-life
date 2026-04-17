@@ -9,6 +9,10 @@ export function get() {
     return auth;
 }
 
+export function getUserID() {
+    return auth.currentUser.uid;
+}
+
 export async function register(
     email,
     password,
