@@ -135,16 +135,28 @@ const Workouts = () => {
     return (
         <>
             <View style={style.container}>
-                <ClassForm visible={joining} onClose={() => setJoining(false)} />
-                <WorkoutForm visible={logging} onClose={() => { setLogging(false); setDate(date); }} data={workout} date={date} classId={getIDFromName(classes, currentClass)} />
-                <ScoreViewer visible={viewing} onClose={() => setViewing(false)} scores={scores} />
-                <DateTimePickerModal
-                    isVisible={open}
-                    mode="date"
-                    maximumDate={endOfyear}
-                    onConfirm={onSetDate}
-                    onCancel={() => (setOpen(false))}
-                />
+                {/*TODO ADD A MODAL MANAGER*/}
+                {joining && <ClassForm visible={joining} onClose={() => setJoining(false)} />}
+                {logging && (
+                    <WorkoutForm
+                        visible={logging}
+                        onClose={() => { setLogging(false); setDate(date); }}
+                        data={workout}
+                        date={date}
+                        classId={getIDFromName(classes, currentClass)}
+                    />
+                )}
+                {viewing && <ScoreViewer visible={viewing} onClose={() => setViewing(false)} scores={scores} />}
+                {open && (
+                    <DateTimePickerModal
+                        isVisible={open}
+                        mode="date"
+                        date={date}
+                        maximumDate={endOfyear}
+                        onConfirm={onSetDate}
+                        onCancel={() => setOpen(false)}
+                    />
+                )}
 
                 <View style={style.classListCont}>
                     <DropDown
@@ -164,7 +176,11 @@ const Workouts = () => {
                         <Ionicons size={60} style={style.arrowIcon} color={'white'} name="chevron-back-outline" />
                     </TouchableOpacity>
 
-                    <Pressable style={style.dateSelector} onLongPress={() => { setOpen(true) }}>
+                    <Pressable
+                        style={style.dateSelector}
+                        onLongPress={() => setOpen(true)}
+                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} // Added
+                    >
                         <Text style={style.dateLabel}>{formatDate(date)}</Text>
                     </Pressable>
 
@@ -225,7 +241,9 @@ const createStyle = (theme: any) => StyleSheet.create({
     },
     dateSelector: {
         alignSelf: 'center',
-        height: 50
+        height: 50,
+        alignItems: 'center',
+        width: '50%'
     },
     workoutContainer: {
         width: '95%',

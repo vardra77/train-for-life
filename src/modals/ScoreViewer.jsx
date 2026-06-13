@@ -95,7 +95,8 @@ const createStyle = (theme) => StyleSheet.create({
         borderRadius: 50,
         borderWidth: 1,
         borderColor: theme.text,
-        alignItems: 'center'
+        alignItems: 'center',
+        marginBottom: 20
     },
     infoContainer: {
         flexDirection: 'column',

@@ -9,6 +9,9 @@ export default function TabLayout() {
       <NativeTabs.Trigger name="workouts">
         <Icon sf={{ default: 'dumbbell', selected: 'dumbbell.fill' }} drawable="custom_home_drawable" />        <Label>Workouts</Label>
       </NativeTabs.Trigger>
+       <NativeTabs.Trigger name="profile">
+        <Icon sf={{ default: 'person', selected: 'person.fill' }} drawable="custom_home_drawable" />        <Label>Profile</Label>
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }
