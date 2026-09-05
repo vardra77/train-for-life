@@ -1,9 +1,13 @@
 import { useColors } from '@/constants/theme';
+import { useProfile } from '@/src/api/profile';
+import { ReportDataPoint, getReport, subscribeToUpdate } from '@/src/api/scores';
+import { ProfileForm } from '@/src/modals/ProfileForm';
 import { Ionicons } from '@expo/vector-icons';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { BarChart } from "react-native-gifted-charts";
 
-const workoutData = [
+const placeholderData = [
     { value: 12, label: "Mon" },
     { value: 18, label: "Tue" },
     { value: 9, label: "Wed" },
@@ -16,16 +20,54 @@ const workoutData = [
 const Profile = () => {
     const theme = useColors();
     const style = createStyle(theme);
+
+    const [username, setUsername] = useState('');
+    const [editing, setEditing] = useState(false);
+    const [workoutData, setWorkoutData] = useState<ReportDataPoint[]>([]);
+
+    const { profile, loadingProfile } = useProfile();
+    useEffect(() => {
+        const load = async (current: any) => {
+            if (!current) return;
+            setUsername(current.Name);
+            fetchReport(current);
+        }
+        const fetchReport = async (current: any) => {
+            const report = await getReport();
+            if(!report) return;
+            setWorkoutData(report);
+        }
+
+        const unsubscribe = subscribeToUpdate(() => {
+            fetchReport(profile);
+        });
+
+        load(profile);
+
+        return () => {
+            unsubscribe();
+        }
+
+    }, [profile]);
+
+    if (loadingProfile) {
+        return (
+            <View style={style.container}>
+                <ActivityIndicator size="large" />
+            </View>
+        );
+    }
     return (
         <View style={style.container}>
+            <ProfileForm profile={profile} visible={editing} onClose={() => {setEditing(false)}}/>
             <View style={style.iconContainer}>
                 <Image style={style.userIcon} source={require('@/assets/images/icon.png')} />
-                <TouchableOpacity style={style.iconEdit}>
+                <TouchableOpacity style={style.iconEdit} onPress={() => {setEditing(true)}}>
                     <Ionicons name="pencil" style={style.pencilIcon} />
                 </TouchableOpacity>
             </View>
             <View style={style.infoContainer}>
-                <Text style={style.usernameText}>David Gandy</Text>
+                <Text style={style.usernameText}>{username}</Text>
                 <View style={style.chartContainer}>
                     <BarChart
                         data={workoutData}

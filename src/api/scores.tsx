@@ -1,25 +1,47 @@
 import { getUserID } from '@/src/api/auth';
 import { add, get, queryDocs } from '@/src/api/store';
-import { where } from '@react-native-firebase/firestore';
+import { Callback } from '@react-native-async-storage/async-storage/lib/typescript/types';
+import { Timestamp, where } from '@react-native-firebase/firestore';
 
 const firestoreName = 'Scores';
+const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export interface Score {
   id?: string;
   User: string;
   Value?: string;
   Workout: string;
+  Date: Timestamp;
   Notes: string;
   Bumps: number;
 }
 
-interface FormattedScore {
+export interface FormattedScore {
   name: string;
   score: string;
   // units: string;
   notes: string;
   id: string;
 }
+
+export interface ReportDataPoint {
+  value: number;
+  label: string;
+}
+
+// Listeners
+const listeners = new Set()
+
+const notify = () => {
+  listeners.forEach((listener: any) => listener());
+}
+
+// Subscribes to the scores updated listener
+export function subscribeToUpdate(listener: any): Callback {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+}
+
 
 // Utility for formatting a note ex: "Very long..."
 const formatNote = (input: string, limit: number) => {
@@ -49,12 +71,14 @@ export async function log(
     User: getUserID(),
     Value: value,
     Notes: notes,
+    Date: Timestamp.fromDate(new Date()),
     Workout: workoutId,
     Bumps: 0
   };
 
   try {
     await add(firestoreName, data);
+    notify();
   } catch (e: any) {
     throw Error(String(e));
   }
@@ -107,3 +131,37 @@ export async function format(
   return formatted
 }
 
+// Return a compiled data table of all the workouts logged during the month per week
+export async function getReport(): Promise<Array<ReportDataPoint>> {
+  const now = new Date();
+  const start = Timestamp.fromDate(new Date(now.getFullYear(), now.getMonth(), 1));
+  const end = Timestamp.fromDate(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+
+  const userId = getUserID();
+  const scores = await queryDocs(
+    firestoreName,
+    where('User', '==', userId),
+    where("Date", ">=", start),
+    where("Date", "<", end)
+  );
+  if (!scores || scores.length <= 0) return [];
+  const plot: ReportDataPoint[] = [
+    { value: 0, label: "Mon" },
+    { value: 0, label: "Tue" },
+    { value: 0, label: "Wed" },
+    { value: 0, label: "Thu" },
+    { value: 0, label: "Fri" },
+    { value: 0, label: "Sat" },
+    { value: 0, label: "Sun" },
+  ];
+
+  scores.forEach((info: Score) => {
+    const date = info.Date.toDate();
+    const day = days[date.getDay()];
+    const point = plot.find(item => item.label === day);
+
+    point && (point.value += 1);
+  })
+
+  return plot;
+}

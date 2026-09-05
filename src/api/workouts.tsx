@@ -90,4 +90,3 @@ export async function getByDate(
     throw Error(String(e));
   }
 }
-

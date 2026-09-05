@@ -14,13 +14,16 @@ export function Button({
     const theme = useColors();
     const style = useMemo(() => createStyle(theme), [theme]);
 
-    return visible ? (
+    if (!visible) {
+        return <BarIndicator style={style.button} color={theme.text} />;
+    }
+
+    return (
         <TouchableOpacity onPress={onPress} style={[style.button, customStyle]}>
             <Text style={style.buttonText}>{text}</Text>
         </TouchableOpacity>
-    ) : (
-        <BarIndicator style={style.button} color={theme.text} />
     );
+
 }
 
 const createStyle = (theme) => StyleSheet.create({

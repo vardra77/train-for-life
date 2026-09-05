@@ -199,9 +199,13 @@ const Workouts = () => {
                             </ScrollView>
                         ) : (
                             <View style={style.emptyContainer}>
-                                <Text style={style.workoutDesc}>No workout posted</Text>
+                                <Text style={style.workoutDesc}>{currentClass && "No workout posted" || "No class selected"}</Text>
                                 <Ionicons size={80} style={style.arrowIcon} color={'white'} name="sad-outline" />
-                                <Button onPress={() => { setLogging(true) }} text="Create Workout" />
+                                {
+                                    currentClass && (
+                                        <Button onPress={() => { setLogging(true) }} text="Create Workout" />
+                                    )
+                                }
                             </View>
                         )
                     }
@@ -309,6 +313,8 @@ const createStyle = (theme: any) => StyleSheet.create({
         alignItems: 'center'
     },
     emptyContainer: {
+        flex: 1,
+        width: '100%',
         alignItems: 'center',
         justifyContent: 'center',
         padding: 20,
