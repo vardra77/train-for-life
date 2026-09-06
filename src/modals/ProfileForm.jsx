@@ -1,13 +1,14 @@
 import { useColors } from '@/constants/theme';
 import { resetPassword, updateUserPassword } from '@/src/api/auth';
-import { updateProfile } from '@/src/api/profile';
+import { updateIcon, updateProfile } from '@/src/api/profile';
 import { Message } from '@/src/components/Message';
 import { ModalHeader } from "@/src/components/ModalHeader";
 import { TextField } from "@/src/components/TextField";
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import * as ImagePicker from "expo-image-picker";
 import { useState } from 'react';
-import { Alert, Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { reauthenticateUser } from '../api/auth';
 
 const PASSWORD_PLACEHOLDER = "Type here to change password";
@@ -22,7 +23,7 @@ export function ProfileForm({ profile, visible, onClose }) {
     const [password, setPassword] = useState('');
     const [updatingPassword, setUpdatingPassword] = useState(false);
     const [updating, setUpdating] = useState(false);
-    const [selectedImage, setSelectedImage] = useState(undefined);
+    const [icon, setIcon] = useState(profile.Icon);
 
     async function onUpdateUsername() {
         setUpdating(true);
@@ -55,16 +56,15 @@ export function ProfileForm({ profile, visible, onClose }) {
         if (!result.canceled) {
             const newImage = result.assets[0]
             if (newImage.fileSize > MAX_FILE_SIZE) {
-                Alert.alert("Your image is to large!")
+                Alert.alert("Your image is to large!");
                 return;
-            }
-            const extension = asset.mimeType
-                ? asset.mimeType.split('/')[1]
-                : asset.uri.split('.').pop();
+            };
+            setIcon(newImage.uri);
+            setUpdating(true);
 
-            console.log("File Extension:", extension);
-            setSelectedImage(result.assets[0]);
-            //update the profile now
+            await updateIcon(newImage);
+
+            setUpdating(false);
         }
     }
 
@@ -89,7 +89,11 @@ export function ProfileForm({ profile, visible, onClose }) {
                 <ModalHeader title={"Edit Profile"} onClose={onClose} />
                 <ScrollView contentContainerStyle={style.userInputCont}>
                     <View style={style.iconContainer}>
-                        <Image style={style.userIcon} source={selectedImage || PLACEHOLDER_IMAGE} />
+                        <Image
+                            style={style.userIcon}
+                            source={icon ? { uri: icon } : PLACEHOLDER_IMAGE}
+                            cachePolicy="memory-disk"
+                        />
                         <TouchableOpacity style={style.iconEdit} onPress={onPickImage}>
                             <Ionicons name="person-add" style={style.pencilIcon} />
                         </TouchableOpacity>

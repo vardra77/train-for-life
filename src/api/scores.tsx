@@ -18,6 +18,7 @@ export interface Score {
 
 export interface FormattedScore {
   name: string;
+  icon: string;
   score: string;
   // units: string;
   notes: string;
@@ -118,6 +119,7 @@ export async function format(
       }
       const data: FormattedScore = {
         name: userData.Name,
+        icon: userData.Icon,
         notes: formatNote(info.Notes, 10),
         id: userId,
         score: info.Value ?? ""

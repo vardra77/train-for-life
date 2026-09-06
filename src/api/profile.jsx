@@ -1,8 +1,10 @@
+import { getUrl, upload } from '@/src/api/storage';
 import { add, get, update } from '@/src/api/store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 
 var profileCacheName = "cachedProfile";
+var pictureStoragePath = "/icons/";
 var firestoreName = "Users";
 var updateInterval = 2;
 
@@ -159,6 +161,27 @@ export async function updateProfile(updates) {
         const current = await getCache();
         const final = { ...current, ...updates };
         await updateCache(final);
+    }
+}
+
+// Updates the user profile picture creating a reference via firbase storage
+export async function updateIcon(icon) {
+    const user = getCachedUser();
+    if (!user) return;
+
+    var path = null
+    try {
+        path = await upload(icon, user.uid, pictureStoragePath);
+    } catch(e) {
+        throw Error(e);
+    } finally {
+        if(!path) return;
+        const url = await getUrl(path);
+        updateProfile(
+            {
+                Icon: url
+            }
+        )
     }
 }
 

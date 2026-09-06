@@ -1,22 +1,24 @@
 import { useColors } from '@/constants/theme';
 import { format } from '@/src/api/scores';
 import { ModalHeader } from "@/src/components/ModalHeader";
+import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
-import { FlatList, Image, Modal, StyleSheet, Text, View } from "react-native";
+import { FlatList, Modal, StyleSheet, Text, View } from "react-native";
 
 const dummyData = [
     {
         Value: '20',
         User: '2jwadawidj',
+        Icon: '',
         Notes: ''
     }
 ]
-
+const PLACEHOLDER_IMAGE = require('@/assets/images/icon.png');
 
 export function ScoreViewer({ visible, scores, onClose }) {
     const theme = useColors();
     const style = createStyle(theme);
-    
+
     // Variables
     const [scoreList, setScoreList] = useState([]);
     useEffect(
@@ -47,7 +49,8 @@ export function ScoreViewer({ visible, scores, onClose }) {
                                 <View style={style.scoreContents}>
                                     <Image
                                         style={style.userIcon}
-                                        source={require('@/assets/images/icon.png')}
+                                        source={item.icon ? { uri: item.icon } : PLACEHOLDER_IMAGE}
+                                        cachePolicy="memory-disk"
                                     />
                                     <View style={style.infoContainer}>
                                         <Text style={style.userTitle}>{item.name}</Text>

@@ -16,12 +16,14 @@ const placeholderData = [
     { value: 8, label: "Sat" },
     { value: 5, label: "Sun" },
 ];
+const PLACEHOLDER_IMAGE = require('@/assets/images/icon.png');
 
 const Profile = () => {
     const theme = useColors();
     const style = createStyle(theme);
 
     const [username, setUsername] = useState('');
+    const [icon, setIcon] = useState('');
     const [editing, setEditing] = useState(false);
     const [workoutData, setWorkoutData] = useState<ReportDataPoint[]>([]);
 
@@ -30,11 +32,13 @@ const Profile = () => {
         const load = async (current: any) => {
             if (!current) return;
             setUsername(current.Name);
+            setIcon(current.Icon);
+            
             fetchReport(current);
         }
         const fetchReport = async (current: any) => {
             const report = await getReport();
-            if(!report) return;
+            if (!report) return;
             setWorkoutData(report);
         }
 
@@ -59,10 +63,14 @@ const Profile = () => {
     }
     return (
         <View style={style.container}>
-            <ProfileForm profile={profile} visible={editing} onClose={() => {setEditing(false)}}/>
+            <ProfileForm profile={profile} visible={editing} onClose={() => { setEditing(false) }} />
             <View style={style.iconContainer}>
-                <Image style={style.userIcon} source={require('@/assets/images/icon.png')} />
-                <TouchableOpacity style={style.iconEdit} onPress={() => {setEditing(true)}}>
+                <Image style={style.userIcon} source={
+                    icon !== ""
+                        ? { uri: icon }
+                        : PLACEHOLDER_IMAGE
+                } />
+                <TouchableOpacity style={style.iconEdit} onPress={() => { setEditing(true) }}>
                     <Ionicons name="pencil" style={style.pencilIcon} />
                 </TouchableOpacity>
             </View>

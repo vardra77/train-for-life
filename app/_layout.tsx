@@ -1,6 +1,6 @@
 import { get } from '@/src/api/auth';
 import { cacheUser, initailize, remove } from '@/src/api/profile';
-import { FirebaseAuthTypes, onAuthStateChanged } from '@react-native-firebase/auth';
+import { User, onAuthStateChanged } from '@react-native-firebase/auth';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
@@ -15,7 +15,7 @@ export const unstable_settings = {
 export default function RootLayout() {
   // States
   const [initailizing, setInitailizing] = useState(true);
-  const [user, setUser] = useState<FirebaseAuthTypes.User | null>();
+  const [user, setUser] = useState<User | null>();
 
   // Variables
   const auth = get();
@@ -24,7 +24,7 @@ export default function RootLayout() {
   const colorScheme = useColorScheme();
 
   // Functions
-  const onStateChanged = async (newUser: FirebaseAuthTypes.User | null) => {
+  const onStateChanged = async (newUser: User | null) => {
     
     cacheUser(newUser);
 
