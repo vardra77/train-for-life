@@ -34,6 +34,26 @@ const getByJoinCode = async (code) => {
     }
 }
 
+// Removes the specified class from the users classes
+const removeClassFromUser = async (userId, id) => {
+    try {
+        const userData = await get("Users", userId);
+        if (!userData) return;
+
+        const newClassList = userData.Classes.filter(classId => classId !== id);
+        await update(
+            "Users",
+            {
+                Classes: newClassList
+            },
+            userId
+        );
+    } catch (e) {
+        throw Error(e);
+    }
+
+}
+
 // Return the data for the class via its uuid
 export async function getById(id) {
     try {
@@ -118,11 +138,31 @@ export async function create(
     }
 }
 
+// Removes the user and the relavant information from the data store
+export async function removeUser(userId, classId) {
+    const classData = await get(firestoreName, classId);
+    if (!classData) return;
+
+    const newUserList = classData.Users.filter(user => user !== userId);
+    try {
+        await update(
+            firestoreName,
+            {
+                Users: newUserList
+            },
+            classId
+        );
+        await removeClassFromUser(userId, classId);
+    } catch (e) {
+        throw Error(e);
+    }
+}
+
 // Takes in an array list of class id's and formats them into a usable list that the dropdown component can use
 export async function format(
     ids
 ) {
-    if(!ids || ids.length <= 0) return;
+    if (!ids || ids.length <= 0) return;
 
     const names = [];
     for (const id of ids) {
@@ -141,7 +181,7 @@ export async function formatMembers(data) {
     const members = [];
     for (const userId of data?.Users || []) {
         const data = await get("Users", userId);
-        if(!data) continue;
+        if (!data) continue;
 
         members.push({
             name: data.Name,

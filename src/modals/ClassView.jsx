@@ -1,6 +1,6 @@
 import { useColors } from '@/constants/theme';
 import { getUserID } from '@/src/api/auth';
-import { formatMembers } from '@/src/api/classes';
+import { formatMembers, removeUser } from '@/src/api/classes';
 import { get, update } from '@/src/api/store';
 import { ModalHeader } from '@/src/components/ModalHeader';
 import { TextField } from '@/src/components/TextField';
@@ -49,6 +49,15 @@ export function ClassView({ data, visible, onClose }) {
 
     setUpdating(false);
     handleClose();
+  }
+
+  const onRemoveUser = async (userId) => {
+    setUpdating(true);
+
+    await removeUser(userId, data?.id);
+
+    handleClose();
+    setUpdating(false);
   }
 
   const userId = getUserID();
@@ -102,7 +111,7 @@ export function ClassView({ data, visible, onClose }) {
                   </View>
                   {
                     (data && (item.id != data.Owner) && owns) && (
-                      <TouchableOpacity style={style.removeButton}>
+                      <TouchableOpacity style={style.removeButton} onPress={() => {onRemoveUser(item.id)}}>
                         <Ionicons style={style.removeIcon} name="remove-circle-outline" />
                       </TouchableOpacity>
                     )
