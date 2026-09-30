@@ -35,7 +35,7 @@ const getByJoinCode = async (code) => {
 }
 
 // Return the data for the class via its uuid
-const getById = async (id) => {
+export async function getById(id) {
     try {
         const data = await get(
             firestoreName,
@@ -122,6 +122,8 @@ export async function create(
 export async function format(
     ids
 ) {
+    if(!ids || ids.length <= 0) return;
+
     const names = [];
     for (const id of ids) {
         const data = await getById(id);
@@ -135,11 +137,27 @@ export async function format(
     return names
 }
 
+export async function formatMembers(data) {
+    const members = [];
+    for (const userId of data?.Users || []) {
+        const data = await get("Users", userId);
+        if(!data) continue;
+
+        members.push({
+            name: data.Name,
+            id: userId,
+            icon: data.Icon
+        });
+    }
+
+    return members;
+}
+
 // Takes in a list of classes and a name, and returns the id from the name of the class
 export function getIDFromName(list, name) {
-    for(const data of list) {
-        if(data.name == name) {
+    for (const data of list) {
+        if (data.name == name) {
             return data.id;
-        } 
+        }
     }
 }

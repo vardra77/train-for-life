@@ -23,7 +23,7 @@ const Onboarding = () => {
             <View style={style.contents}>
                 <AccountForm visible={openModal} isCreating={isCreating} onClose={() => setOpenModal(false)} />
                 <Image style={style.logo} source={require('@/assets/images/logo.png')} />
-                <Text style={style.titleText}>Log.  Track.  Train</Text>
+                <Text style={style.titleText}>Train.  Log.  Track.</Text>
 
                 <View style={style.buttonContainer}>
                     <Button onPress={() => { handleButton(true) }} text="Get Started" />

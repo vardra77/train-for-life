@@ -1,5 +1,4 @@
 import { add, get, queryDocs } from '@/src/api/store';
-import { Callback } from '@react-native-async-storage/async-storage/lib/typescript/types';
 import { Timestamp, where } from '@react-native-firebase/firestore';
 
 const firestoreName = 'Workouts';
@@ -12,13 +11,6 @@ export interface Workout {
   Date: Timestamp;
   Class: string;
   Results: Array<Record<string, unknown>>;
-}
-
-// Listeners
-const listeners = new Set()
-
-const notify = () => {
-  listeners.forEach((listener: any) => listener());
 }
 
 // Returns a range with two dates the min date and max date
@@ -39,11 +31,6 @@ const getById = async (id: string): Promise<Workout | null> => {
     throw Error(String(e));
   }
 };
-// Subscribes to the workouts updated listener
-export function subscribeToUpdate(listener: any): Callback {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-}
 
 // Creates the given workout, takes in the class id and other identfying parameters
 export async function create(
@@ -65,7 +52,6 @@ export async function create(
 
   try {
     await add(firestoreName, data);
-    notify();
   } catch (e: any) {
     throw Error(String(e));
   }

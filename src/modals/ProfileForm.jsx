@@ -8,7 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import * as ImagePicker from "expo-image-picker";
 import { useState } from 'react';
-import { Alert, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { reauthenticateUser } from '../api/auth';
 
 const PASSWORD_PLACEHOLDER = "Type here to change password";
@@ -18,6 +18,14 @@ const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB in bytes
 export function ProfileForm({ profile, visible, onClose }) {
     const theme = useColors();
     const style = createStyle(theme);
+
+    if (!profile) {
+        return (
+            <View style={style.container}>
+                <ActivityIndicator size="large" />
+            </View>
+        );
+    }
 
     const [name, setName] = useState(profile.Name);
     const [password, setPassword] = useState('');

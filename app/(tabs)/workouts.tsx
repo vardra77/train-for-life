@@ -1,9 +1,10 @@
 import { useColors } from '@/constants/theme';
 import { getUserID } from '@/src/api/auth';
+import * as cache from '@/src/api/cache';
 import { format, getIDFromName } from '@/src/api/classes';
 import { useProfile } from '@/src/api/profile';
 import { getScoresByWorkout, Score } from '@/src/api/scores';
-import { getByDate, subscribeToUpdate, Workout } from '@/src/api/workouts';
+import { getByDate, Workout } from '@/src/api/workouts';
 import { Button } from "@/src/components/Button";
 import { DropDown } from '@/src/components/DropDown';
 import { ClassForm } from '@/src/modals/ClassForm';
@@ -15,7 +16,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
-
+//TODO rewrite some of the useffects to be more streamlined!!!
 const Spacer = ({ height = 16 }) => <View style={{ height }} />
 const Workouts = () => {
     const theme = useColors();
@@ -110,8 +111,16 @@ const Workouts = () => {
 
                 setLoading(false);
             }
-            const unsubscribe = subscribeToUpdate(() => {
+            const load = async (current: any) => {
+                if (!current) return;
+                const formatted: any = await format(current.Classes);
+                setClasses(formatted);
+            }
+            const unsubscribeWrkts = cache.listen("wrktsPage", "Workouts", () => {
                 fetchWorkout();
+            });
+            const unsubscribeClasses = cache.listen("wrktsPage", "Classes", async () => {
+                load(profile);
             });
 
             fetchWorkout();
@@ -120,7 +129,8 @@ const Workouts = () => {
                 if (timer) {
                     clearTimeout(timer);
                 }
-                unsubscribe();
+                unsubscribeWrkts();
+                unsubscribeClasses();
             }
         },
         [date, currentClass, classes]
@@ -136,7 +146,7 @@ const Workouts = () => {
         <>
             <View style={style.container}>
                 {/*TODO ADD A MODAL MANAGER*/}
-                {joining && <ClassForm visible={joining} onClose={() => setJoining(false)} />}
+                {joining && <ClassForm classes={classes} visible={joining} onClose={() => setJoining(false)} />}
                 {logging && (
                     <WorkoutForm
                         visible={logging}

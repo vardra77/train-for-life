@@ -100,10 +100,10 @@ export function cacheUser(user) {
 }
 
 // Removes the cached profile
-export function remove() {
+export async function remove() {
     if (!profileCache.cachedProfile) return;
 
-    updateCache(null);
+    await updateCache(null);
     profileCache.initailized = false;
 }
 

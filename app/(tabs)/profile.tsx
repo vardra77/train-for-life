@@ -1,5 +1,6 @@
 import { useColors } from '@/constants/theme';
-import { useProfile } from '@/src/api/profile';
+import { logUserOut } from '@/src/api/auth';
+import { remove, useProfile } from '@/src/api/profile';
 import { ReportDataPoint, getReport, subscribeToUpdate } from '@/src/api/scores';
 import { ProfileForm } from '@/src/modals/ProfileForm';
 import { Ionicons } from '@expo/vector-icons';
@@ -33,7 +34,7 @@ const Profile = () => {
             if (!current) return;
             setUsername(current.Name);
             setIcon(current.Icon);
-            
+
             fetchReport(current);
         }
         const fetchReport = async (current: any) => {
@@ -53,6 +54,11 @@ const Profile = () => {
         }
 
     }, [profile]);
+
+    const onLogout = async() => {
+        await remove();
+        await logUserOut();
+    }
 
     if (loadingProfile) {
         return (
@@ -75,7 +81,10 @@ const Profile = () => {
                 </TouchableOpacity>
             </View>
             <View style={style.infoContainer}>
-                <Text style={style.usernameText}>{username}</Text>
+                <Text style={style.usernameText}>{username} <TouchableOpacity onPress={onLogout} style={style.logoutButton}>
+                    <Ionicons name="exit-outline" style={style.logoutIcon} />
+                </TouchableOpacity></Text>
+
                 <View style={style.chartContainer}>
                     <BarChart
                         data={workoutData}
@@ -119,6 +128,16 @@ const createStyle = (theme: any) => StyleSheet.create({
         flex: 1,
         justifyContent: 'flex-start',
         backgroundColor: theme.background,
+    },
+    logoutButton: {
+        width: 40,
+        height: 40,
+        alignSelf: 'center',
+        alignItems: 'center'
+    },
+    logoutIcon: {
+        color: '#ffff',
+        fontSize: 40
     },
     iconContainer: {
         width: '100%',

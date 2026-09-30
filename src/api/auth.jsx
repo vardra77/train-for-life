@@ -1,11 +1,15 @@
 import { getApp } from '@react-native-firebase/app';
-import { createUserWithEmailAndPassword, EmailAuthProvider, getAuth, reauthenticateWithCredential, sendPasswordResetEmail, signInWithEmailAndPassword, updatePassword, updateProfile } from '@react-native-firebase/auth';
+import { createUserWithEmailAndPassword, EmailAuthProvider, getAuth, reauthenticateWithCredential, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, updatePassword, updateProfile } from '@react-native-firebase/auth';
 import { Alert } from 'react-native';
 
 // Variables
 const MIN_PASSWORD_LEN = 7;
 
 const auth = getAuth(getApp());
+
+const getFormattedMsg = (message) => {
+    return message?.replace(/^\[auth\/[^\]]+\]\s*/, "");
+}
 
 // Methods
 export function get() {
@@ -16,37 +20,48 @@ export function getUserID() {
     return auth.currentUser.uid;
 }
 
-export async function register(
-    email,
-    password,
-    username
-) {
+export async function register(email, password, username) {
     try {
-        const credentatils = await createUserWithEmailAndPassword(
+        const credentials = await createUserWithEmailAndPassword(
             auth,
             email,
             password
-        )
+        );
+
+        const user = credentials.user;
 
         await updateProfile(user, {
-            displayName: displayName
+            displayName: username
         });
-        return credentatils;
+
+        return credentials;
+
     } catch (e) {
-        console.error("Error registering user: ", e);
+        Alert.alert(
+            "Error",
+            getFormattedMsg(e?.message) || "An unknown error occurred."
+        );
+
         return;
     }
 }
 
-export async function signIn(
-    email,
-    password
-) {
+export async function signIn(email, password) {
     try {
-        const credentials = await signInWithEmailAndPassword(email, password);
+        const credentials = await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
+
         return credentials;
+
     } catch (e) {
-        console.error("Error signing in: ", e);
+        Alert.alert(
+            "Error",
+            getFormattedMsg(e?.message) || "An unknown error occurred."
+        );
+
         return;
     }
 }
@@ -79,6 +94,15 @@ export async function updateUserPassword(newPassword) {
     } catch (e) {
         console.error("Error setting password: ", e);
         Alert.alert("A problem occoured when resetting your password. Please try again later.")
+        return;
+    }
+}
+
+export async function logUserOut() {
+    try {
+        await signOut(auth);
+    } catch(e) {
+        console.error(`Error signing user out: ${e}`);
         return;
     }
 }
