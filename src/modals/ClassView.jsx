@@ -1,7 +1,8 @@
 import { useColors } from '@/constants/theme';
 import { getUserID } from '@/src/api/auth';
-import { formatMembers, removeUser } from '@/src/api/classes';
-import { get, update } from '@/src/api/store';
+import { deleteClass, formatMembers, removeUser } from '@/src/api/classes';
+import { update } from '@/src/api/store';
+import { Message } from '@/src/components/Message';
 import { ModalHeader } from '@/src/components/ModalHeader';
 import { TextField } from '@/src/components/TextField';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -17,6 +18,7 @@ export function ClassView({ data, visible, onClose }) {
   const theme = useColors();
   const style = createStyle(theme);
   const [updating, setUpdating] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [name, setName] = useState("");
   const [owner, setOwner] = useState("");
   const [list, setList] = useState([]);
@@ -28,13 +30,25 @@ export function ClassView({ data, visible, onClose }) {
     onClose();
   };
 
+  const onDelete = async (className) => {
+    if (className != data?.Name) {
+      Alert.alert("Failed to delete names do not match!")
+      return;
+    }
+    setUpdating(true);
+
+    await deleteClass(data?.id);
+
+    handleClose();
+  }
+
   const onSubmitName = async () => {
     setUpdating(true);
-    if(name.length < MIN_NAME_LEN) {
+    if (name.length < MIN_NAME_LEN) {
       Alert.alert("Please enter a name longer than five characters!");
       return;
     }
-    if(name == data?.Name) {
+    if (name == data?.Name) {
       Alert.alert("Please enter a new name!");
       return;
     }
@@ -69,13 +83,14 @@ export function ClassView({ data, visible, onClose }) {
     if (!data) return;
 
     const initInfo = async () => {
-      const ownerData = await get('Users', data.Owner);
-      if (!ownerData) return;
       const classList = await formatMembers(data);
       if (!classList) return;
       if (cancelled) return;
+
+      const ownerData = classList.find(user => user.id === data.Owner)
+      setOwner(ownerData.name || 'Unknown owner');
+
       setList(classList);
-      setOwner(ownerData.Name || 'Unknown owner');
       setName(data?.Name);
     };
 
@@ -89,11 +104,28 @@ export function ClassView({ data, visible, onClose }) {
   return (
     <Modal animationType="slide" transparent={true} visible={visible} onRequestClose={onClose}>
       <View style={style.container}>
+        <Message
+          visible={deleting}
+          setVisible={setDeleting}
+          header={"Action needed"}
+          body={"Please enter your class name to delete!"}
+          inputPlaceholder={data?.Name}
+          buttonText={"Submit"}
+          onSubmit={onDelete}
+          takesInput={true}
+        />
         <ModalHeader title={data?.Name || 'No class'} onClose={handleClose} />
         <View style={style.userInputCont}>
           <Text style={style.header}>{`Owned by ${owner || 'Unknown owner'}`}</Text>
           <TextField placeholder={data?.JoinCode} header="Class Code" editable={false} />
           <TextField loading={updating} placeholder={name} header="Class Name" editable={owns} onChangeText={setName} onSubmit={onSubmitName} />
+          {
+            (owns) && (
+              <TouchableOpacity style={style.deleteButton} onPress={() => { setDeleting(true) }}>
+                <Text style={style.deleteText}>Delete Class</Text>
+              </TouchableOpacity>
+            )
+          }
           <Text style={style.header}>Members</Text>
           <FlatList
             data={list}
@@ -110,9 +142,13 @@ export function ClassView({ data, visible, onClose }) {
                     <Text style={style.userTitle}>{item.name || 'Unnamed member'}</Text>
                   </View>
                   {
-                    (data && (item.id != data.Owner) && owns) && (
-                      <TouchableOpacity style={style.removeButton} onPress={() => {onRemoveUser(item.id)}}>
-                        <Ionicons style={style.removeIcon} name="remove-circle-outline" />
+                    (data && owns) && (
+                      <TouchableOpacity style={style.removeButton} onPress={() => { onRemoveUser(item.id) }}>
+                        {
+                          (item.id != userId) && (
+                            <Ionicons style={style.removeIcon} name="remove-circle-outline" />
+                          )
+                        }
                       </TouchableOpacity>
                     )
                   }
@@ -204,4 +240,15 @@ const createStyle = (theme) =>
       color: 'red',
       fontSize: 35,
     },
+    deleteButton: {
+      width: 'auto',
+      height: 20,
+      alignItems: 'center',
+      marginBottom: 20
+
+    },
+    deleteText: {
+      color: '#ff00006d',
+      fontSize: 15,
+    }
   });

@@ -11,7 +11,8 @@ export function Message({
     buttonText = "Close",
     onSubmit = () => { setVisible(false) },
     inputPlaceholder = "Input stuff here",
-    takesInput
+    takesInput,
+    secure = false
 }) {
     const theme = useColors();
     const style = createStyle(theme);
@@ -41,7 +42,7 @@ export function Message({
                                     onChangeText={setInput}
                                     onSubmit={onClose}
                                     resetOnSubmit
-                                    secureTextEntry
+                                    secureTextEntry={secure}
                                 />
                             </>
                         )

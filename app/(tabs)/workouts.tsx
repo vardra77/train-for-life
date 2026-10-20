@@ -176,7 +176,7 @@ const Workouts = () => {
                     />
                     <TouchableOpacity style={style.classButton} onPress={() => setJoining(true)}>
                         <Ionicons style={style.cBtnText} name='add-circle-sharp' />
-                        <Text style={style.cBtnText}> Add Class</Text>
+                        <Text style={style.cBtnText}> Manage Classes</Text>
                     </TouchableOpacity>
                 </View>
                 <View style={style.divider} />

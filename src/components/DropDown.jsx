@@ -1,20 +1,13 @@
 import { useColors } from '@/constants/theme';
 import { Filter } from '@/src/utils/Search';
 import { Ionicons } from '@expo/vector-icons';
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-
-const dummyData = [
-    { name: 'Item' },
-    { name: 'Item2' },
-    { name: 'Item3' },
-    { name: 'Item4' },
-]
 
 export function DropDown(
     {
         header = "",
-        items = dummyData,
+        items = {},
         onUpdate = (name = "") => { },
         placeholderText = "Select an Option",
     }
@@ -30,6 +23,9 @@ export function DropDown(
         const searchedData = Filter(items, text)
         setData(searchedData)
     }
+    useEffect(() => {
+        setSelected(placeholderText);
+    }, [items])
     return (
         <View style={style.container}>
             <Text style={style.header}>{header}</Text>
@@ -51,23 +47,28 @@ export function DropDown(
                             onSearch(text)
                         }}
                     />
-                    <FlatList
-                        data={data}
-                        keyExtractor={(item) => item.name}
-                        scrollEnabled={true}
-                        renderItem={({ item }) => (
-                            <TouchableOpacity
-                                style={style.item}
-                                onPress={() => {
-                                    onUpdate(item.name);
-                                    setSelected(item.name);
-                                    setOpen(false);
-                                }}
-                            >
-                                <Text style={style.itemText}>{item.name}</Text>
-                            </TouchableOpacity>
-                        )}
-                    />
+                    {items.length > 0 && (
+                        <FlatList
+                            data={data}
+                            keyExtractor={(item) => item.name}
+                            scrollEnabled={true}
+                            renderItem={({ item }) => (
+                                <TouchableOpacity
+                                    style={style.item}
+                                    onPress={() => {
+                                        onUpdate(item.name);
+                                        setSelected(item.name);
+                                        setOpen(false);
+                                    }}
+                                >
+                                    <Text style={style.itemText}>{item.name}</Text>
+                                </TouchableOpacity>
+                            )}
+                        />
+                    ) || (
+                            <Text style={style.selectedText}>Nothing...</Text>
+                        )
+                    }
                 </View>
             )}
         </View>

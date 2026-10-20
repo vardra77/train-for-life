@@ -1,3 +1,4 @@
+//TODO swithc over to using async storage maybe?
 import * as cache from '@/src/api/cache';
 import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, query, setDoc, updateDoc } from "@react-native-firebase/firestore";
 import uuid from "react-native-uuid";

@@ -1,7 +1,7 @@
 import { getUserID } from '@/src/api/auth';
 import { getCache, updateProfile } from '@/src/api/profile';
-import { add, get, queryDocs, update } from '@/src/api/store';
-import { where } from '@react-native-firebase/firestore';
+import { add, get, queryDocs, remove, update } from '@/src/api/store';
+import { documentId, where } from '@react-native-firebase/firestore';
 
 var firestoreName = "Classes";
 var codeMin = 7;
@@ -158,39 +158,60 @@ export async function removeUser(userId, classId) {
     }
 }
 
+export async function deleteClass(id) {
+    const classData = await get(firestoreName, id);
+    if (!classData) return;
+
+    for(const userId of classData.Users) {
+        removeClassFromUser(userId, id);
+    }
+
+    try {
+        await remove(firestoreName, id);
+    } catch(e) {
+        throw Error(e);
+    }
+}
+
 // Takes in an array list of class id's and formats them into a usable list that the dropdown component can use
 export async function format(
     ids
 ) {
-    if (!ids || ids.length <= 0) return;
+    if (!ids || ids.length <= 0) return [];
 
-    const names = [];
-    for (const id of ids) {
-        const data = await getById(id);
-        names.push(
-            {
-                name: data.Name,
-                id: id
-            }
-        )
+    try {
+        const chunkedIds = ids.slice(0, 30);
+        const classes = await queryDocs(
+            firestoreName,
+            where(documentId(), "in", chunkedIds)
+        );
+        return classes.map(doc => ({
+            id: doc.id,
+            name: doc.Name
+        }));
+    } catch(e) {
+        throw Error(e);
     }
-    return names
 }
 
 export async function formatMembers(data) {
-    const members = [];
-    for (const userId of data?.Users || []) {
-        const data = await get("Users", userId);
-        if (!data) continue;
+    const users = data.Users;
+    if (!users || users.length <= 0) return [];
 
-        members.push({
-            name: data.Name,
-            id: userId,
-            icon: data.Icon
-        });
+    try {
+        const chunkedIds = users.slice(0, 30);
+        const members = await queryDocs(
+            'Users',
+            where(documentId(), "in", chunkedIds)
+        );
+        return members.map(doc => ({
+            id: doc.id,
+            icon: doc.Icon,
+            name: doc.Name
+        }));
+    } catch(e) {
+        throw Error(e);
     }
-
-    return members;
 }
 
 // Takes in a list of classes and a name, and returns the id from the name of the class

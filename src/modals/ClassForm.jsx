@@ -48,7 +48,7 @@ export function ClassForm({ visible, onClose, classes }) {
 
     async function onViewClass(current) {
         const data = await getById(current.id)
-        if(!data) return;
+        if (!data) return;
 
         setTargetClass(data)
         setViewing(true);
@@ -108,17 +108,23 @@ export function ClassForm({ visible, onClose, classes }) {
                                 <Text style={style.classHeader}>Class list:</Text>
                                 <View style={style.divider} />
 
-                                <FlatList
-                                    data={classes}
-                                    renderItem={
-                                        ({ item }) =>
-                                            <TouchableOpacity style={style.classButton} onPress={() => {onViewClass(item)}}>
-                                                <Text style={style.classBtnText}>{item.name} {<Ionicons style={style.caretArrow} size={20} name="caret-forward-outline" />}</Text>
-                                                <View style={style.divider} />
-                                            </TouchableOpacity>
-                                    }
-                                    keyExtractor={item => item.id}
-                                />
+                                {
+                                    (!classes || classes.length == 0) && (
+                                        <Text style={style.emptyText}>No classes <Ionicons style={style.emptyText} name="sad-outline"/></Text>
+                                    ) || (
+                                        <FlatList
+                                            data={classes}
+                                            renderItem={
+                                                ({ item }) =>
+                                                    <TouchableOpacity style={style.classButton} onPress={() => { onViewClass(item) }}>
+                                                        <Text style={style.classBtnText}>{item.name} {<Ionicons style={style.caretArrow} size={20} name="caret-forward-outline" />}</Text>
+                                                        <View style={style.divider} />
+                                                    </TouchableOpacity>
+                                            }
+                                            keyExtractor={item => item.id}
+                                        />
+                                    )
+                                }
                             </View>
                         )
                     }
@@ -178,5 +184,11 @@ const createStyle = (theme) => StyleSheet.create({
         width: '100%',
         height: 2,
         backgroundColor: '#c4c4c49a',
-    }
+    },
+    emptyText: {
+        color: '#ffffff5b',
+        fontSize: 18,
+        marginLeft: 20,
+        marginTop: 15,
+    },
 });
