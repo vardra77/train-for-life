@@ -1,4 +1,3 @@
-//TODO swithc over to using async storage maybe?
 import * as cache from '@/src/api/cache';
 import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, query, setDoc, updateDoc } from "@react-native-firebase/firestore";
 import uuid from "react-native-uuid";
@@ -8,12 +7,13 @@ const db = getFirestore();
 export async function add(
     store,
     data,
-    docID = uuid.v4()
+    docID = uuid.v4(),
+    subStore
 ) {
     const ref = doc(db, store, docID);
     try {
         await setDoc(ref, data);
-        cache.set(docID, store, data);
+        cache.set(docID, (subStore || store), data);
     } catch (e) {
         console.error("Error setting document, ", docID, " ", e);
         return;
@@ -87,6 +87,7 @@ export async function queryDocs(
         });
         return docs;
     } catch (e) {
+            console.log(store);
         console.error("Error querying documents, ", e);
         return;
     }

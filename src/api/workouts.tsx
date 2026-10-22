@@ -1,7 +1,7 @@
-import { add, get, queryDocs } from '@/src/api/store';
+import { add, queryDocs } from '@/src/api/store';
 import { Timestamp, where } from '@react-native-firebase/firestore';
 
-const firestoreName = 'Workouts';
+const firestoreName = 'Classes';
 
 export interface Workout {
   id: string;
@@ -13,23 +13,16 @@ export interface Workout {
   Results: Array<Record<string, unknown>>;
 }
 
+const getPath = (id: string) => {
+  return `${firestoreName}/${id}/workouts`;
+}
+
 // Returns a range with two dates the min date and max date
 const getDate = (date: Date): Timestamp => {
   const start = new Date(date);
   start.setHours(0, 0, 0, 0);
 
   return Timestamp.fromDate(start);
-};
-
-// Return the data for the workout via its uuid
-const getById = async (id: string): Promise<Workout | null> => {
-  try {
-    const data = await get(firestoreName, id);
-    if (!data) return null;
-    return data as Workout;
-  } catch (e: any) {
-    throw Error(String(e));
-  }
 };
 
 // Creates the given workout, takes in the class id and other identfying parameters
@@ -51,7 +44,7 @@ export async function create(
   };
 
   try {
-    await add(firestoreName, data);
+    await add(getPath(classID), data, undefined, firestoreName);
   } catch (e: any) {
     throw Error(String(e));
   }
@@ -65,7 +58,7 @@ export async function getByDate(
   const targetDate = getDate(date);
   try {
     const workouts = await queryDocs(
-      firestoreName,
+      getPath(classID),
       where('Class', '==', classID),
       where('Date', '==', targetDate)
     );

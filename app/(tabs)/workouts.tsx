@@ -119,6 +119,9 @@ const Workouts = () => {
             const unsubscribeWrkts = cache.listen("wrktsPage", "Workouts", () => {
                 fetchWorkout();
             });
+            const unsubscribeScores = cache.listen("wrktsPage", "Scores", () => {
+                fetchWorkout(); //todo make it manually set the has logged based on if score data = workoutId of current
+            });
             const unsubscribeClasses = cache.listen("wrktsPage", "Classes", async () => {
                 load(profile);
             });
@@ -131,6 +134,7 @@ const Workouts = () => {
                 }
                 unsubscribeWrkts();
                 unsubscribeClasses();
+                unsubscribeScores();
             }
         },
         [date, currentClass, classes]

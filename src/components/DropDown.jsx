@@ -24,7 +24,8 @@ export function DropDown(
         setData(searchedData)
     }
     useEffect(() => {
-        setSelected(placeholderText);
+        const text = items.find(item => item.name === selected);
+        setSelected(text?.name || placeholderText);
     }, [items])
     return (
         <View style={style.container}>

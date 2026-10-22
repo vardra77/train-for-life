@@ -123,8 +123,7 @@ export async function create(
         Name: name,
         Owner: userID,
         JoinCode: joinCode,
-        Users: [],
-        Workouts: []
+        Users: []
     }
 
     try {

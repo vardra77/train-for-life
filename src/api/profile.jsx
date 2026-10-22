@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 var profileCacheName = "cachedProfile";
 var pictureStoragePath = "/icons/";
 var firestoreName = "Users";
-var updateInterval = 2;
+var updateInterval = 2000;
 
 // Cached data
 const profileCache = {
@@ -42,12 +42,12 @@ const updateCache = async (updated) => {
     try {
         const convertedJson = JSON.stringify(updated);
         await AsyncStorage.setItem(profileCacheName, convertedJson);
-    } catch (e) {
-        throw Error(e);
-    } finally {
+
         notify(updated);
         profileCache.lastUpdated = Date.now();
         profileCache.cachedProfile = updated;
+    } catch (e) {
+        throw Error(e);
     }
 }
 
@@ -123,6 +123,8 @@ export async function getCache() {
 
 // Initailization function, creates a new profile if one does not exsist
 export async function initailize() {
+    if(profileCache.initailized) return;
+    
     const user = getCachedUser();
     if (!user) return;
 
@@ -138,7 +140,7 @@ export async function initailize() {
         });
     }
 
-    updateCache(profile);
+    await updateCache(profile);
     profileCache.initailized = true;
 }
 
@@ -155,12 +157,12 @@ export async function updateProfile(updates) {
             updates,
             user.uid
         );
-    } catch (e) {
-        throw Error(e);
-    } finally {
+
         const current = await getCache();
         const final = { ...current, ...updates };
         await updateCache(final);
+    } catch (e) {
+        throw Error(e);
     }
 }
 
@@ -172,16 +174,16 @@ export async function updateIcon(icon) {
     var path = null
     try {
         path = await upload(icon, user.uid, pictureStoragePath);
-    } catch(e) {
-        throw Error(e);
-    } finally {
-        if(!path) return;
+
+        if (!path) return;
         const url = await getUrl(path);
         updateProfile(
             {
                 Icon: url
             }
         )
+    } catch (e) {
+        throw Error(e);
     }
 }
 
@@ -193,14 +195,14 @@ export function useProfile() {
     useEffect(() => {
         let mounted = true;
         const load = async () => {
-            if(!mounted) return;
+            if (!mounted) return;
             const data = await getCache();
             setProfile(data);
             setLoadingProfile(false);
         }
 
         const unsubscribe = subscribe((updated) => {
-           setProfile(updated);
+            setProfile(updated);
         })
 
         load();
