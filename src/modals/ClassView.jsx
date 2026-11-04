@@ -23,6 +23,9 @@ export function ClassView({ data, visible, onClose }) {
   const [owner, setOwner] = useState("");
   const [list, setList] = useState([]);
 
+  const userId = getUserID();
+  const owns = data?.Owner === userId;
+
   const handleClose = () => {
     setUpdating(false);
     setOwner("");
@@ -65,17 +68,15 @@ export function ClassView({ data, visible, onClose }) {
     handleClose();
   }
 
-  const onRemoveUser = async (userId) => {
+  const onRemoveUser = async (targetUser) => {
+    if(userId == targetUser) return;
     setUpdating(true);
 
-    await removeUser(userId, data?.id);
+    await removeUser(targetUser, data?.id);
 
     handleClose();
     setUpdating(false);
   }
-
-  const userId = getUserID();
-  const owns = data?.Owner === userId;
 
   useEffect(() => {
     let cancelled = false;
@@ -143,10 +144,10 @@ export function ClassView({ data, visible, onClose }) {
                   </View>
                   {
                     (data && owns) && (
-                      <TouchableOpacity style={style.removeButton} onPress={() => { onRemoveUser(item.id) }}>
+                      <TouchableOpacity style={style.removeButton}>
                         {
                           (item.id != userId) && (
-                            <Ionicons style={style.removeIcon} name="remove-circle-outline" />
+                            <Ionicons onPress={() => { onRemoveUser(item.id) }} style={style.removeIcon} name="remove-circle-outline" />
                           )
                         }
                       </TouchableOpacity>

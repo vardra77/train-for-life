@@ -5,7 +5,7 @@ import { Button } from "@/src/components/Button";
 import { DropDown } from '@/src/components/DropDown';
 import { ModalHeader } from "@/src/components/ModalHeader";
 import { TextField } from "@/src/components/TextField";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Modal, StyleSheet, View } from "react-native";
 
 const resultTypes = [
@@ -57,12 +57,6 @@ export function WorkoutForm({ visible, date, data, classId, onClose }) {
             onClose();
         }
     }
-
-    useEffect(() => {
-        if (!visible) {
-            setUpdating(false);
-        }
-    }, [visible]);
 
     return (
         <Modal

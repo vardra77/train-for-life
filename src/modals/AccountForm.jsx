@@ -19,11 +19,13 @@ export function AccountForm({
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [updating, setUpdating] = useState(false);
 
     const buttonText = !isCreating ? "Sign in" : "Create";
     const headerText = !isCreating ? "Log in" : "Create account";
 
     const onSubmit = () => {
+        setUpdating(true);
         if (isCreating) {
             if (name == "" || email == "" || password == "") {
                 alert("Please fill in all fields to create an account.")
@@ -59,6 +61,7 @@ export function AccountForm({
                     <TextField
                         placeholder="123@email.com"
                         header="Email Adress"
+                        loading={updating}
                         onChangeText={(text) => { setEmail(text) }}
                     />
 
@@ -67,6 +70,7 @@ export function AccountForm({
                             <TextField
                                 placeholder="Name"
                                 header="Name"
+                                loading={updating}
                                 onChangeText={(text) => { setName(text) }}
                             />
                         )
@@ -76,6 +80,7 @@ export function AccountForm({
                         placeholder="Password"
                         header="Password"
                         secureTextEntry={true}
+                        loading={updating}
                         onChangeText={(text) => { setPassword(text) }}
                     />
 

@@ -29,6 +29,7 @@ const createStyle = (theme) => StyleSheet.create({
         width: '100%',
     },
     header: {
+        width: '100%',
         color: theme.text,
         fontSize: 24,
         position: 'absolute',
